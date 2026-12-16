@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "OrbTab",
+  "version": "1.0.0",
+  "description": "Fast, animated, privacy-first customizable New Tab page with JSON config export/import.",
+  "homepage_url": "https://github.com/Rusaell/orbtab",
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  },
+  "permissions": [
+    "storage",
+    "search"
+  ],
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "orbtab@rusaell.github.io",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self';"
+  }
+}

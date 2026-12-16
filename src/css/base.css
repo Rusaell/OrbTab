@@ -1,0 +1,294 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 OrbTab Contributors
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+html.orb-boot-done,
+html.orb-boot-done body {
+  transition: background-color 0.35s var(--ease-out-expo), color 0.25s ease;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Boot guard (hidden immediately by main.js; only fades in if JS failed to start) */
+.boot-guard {
+  position: relative;
+  z-index: 50;
+  max-width: 720px;
+  margin: 24px auto 0;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(244, 63, 94, 0.38);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  opacity: 0;
+  pointer-events: none;
+  animation: bootGuardAppear 0.25s ease 0.7s forwards;
+}
+
+.boot-guard code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+html.orb-booted .boot-guard {
+  display: none !important;
+}
+
+html.orb-booted,
+html.orb-booted body {
+  height: 100%;
+  overflow: hidden;
+}
+
+@keyframes bootGuardAppear {
+  to {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* Living Space Backdrop: Deep Diffused Nebulae + Warping Spacetime Canvas */
+.aurora-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bg-wallpaper {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  isolation: isolate;
+  overflow: hidden;
+  opacity: var(--bg-image-opacity, 0.78);
+}
+
+html.has-boot-wallpaper #bg-wallpaper.hidden,
+html.has-boot-wallpaper #bg-wallpaper-dim.hidden {
+  display: block !important;
+}
+
+.bg-wallpaper-poster {
+  position: absolute;
+  inset: 0;
+  background-image: var(--bg-boot-poster, none);
+  background-size: var(--bg-image-fit, cover);
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(var(--bg-image-blur, 0px));
+  transform: scale(var(--bg-image-scale, 1));
+}
+
+#bg-wallpaper-img,
+#bg-wallpaper-video {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  object-fit: var(--bg-image-fit, cover);
+  object-position: center;
+  filter: blur(var(--bg-image-blur, 0px));
+  transform: scale(var(--bg-image-scale, 1));
+  transition: opacity 0.16s ease, filter 0.2s ease;
+}
+
+#bg-wallpaper-img.is-decoded,
+#bg-wallpaper-video.is-decoded {
+  opacity: 1;
+}
+
+.bg-wallpaper-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--bg-base);
+  opacity: var(--bg-image-dim, 0.36);
+}
+
+/* These 3 background objects are huge, ultra-diffused, slow atmospheric nebulae */
+.nebula {
+  position: absolute;
+  z-index: 2;
+  border-radius: 44% 56% 52% 48% / 50% 42% 58% 50%;
+  will-change: transform;
+  opacity: 0.92;
+}
+
+html.no-nebulae .nebula {
+  display: none !important;
+}
+
+.nebula-1 {
+  width: 62vw;
+  height: 44vw;
+  max-width: 920px;
+  max-height: 640px;
+  top: -14vw;
+  left: -10vw;
+  background: radial-gradient(
+    ellipse at center,
+    var(--nebula-1) 0%,
+    color-mix(in srgb, var(--nebula-1) 46%, transparent) 32%,
+    transparent 68%
+  );
+  animation: nebulaDrift1 15s ease-in-out infinite alternate;
+}
+
+.nebula-2 {
+  width: 58vw;
+  height: 46vw;
+  max-width: 860px;
+  max-height: 660px;
+  top: 16vh;
+  right: -12vw;
+  background: radial-gradient(
+    ellipse at center,
+    var(--nebula-2) 0%,
+    color-mix(in srgb, var(--nebula-2) 46%, transparent) 32%,
+    transparent 68%
+  );
+  animation: nebulaDrift2 18s ease-in-out infinite alternate;
+}
+
+.nebula-3 {
+  width: 56vw;
+  height: 40vw;
+  max-width: 820px;
+  max-height: 580px;
+  bottom: -14vw;
+  left: 20vw;
+  background: radial-gradient(
+    ellipse at center,
+    var(--nebula-3) 0%,
+    color-mix(in srgb, var(--nebula-3) 46%, transparent) 32%,
+    transparent 68%
+  );
+  animation: nebulaDrift3 21s ease-in-out infinite alternate;
+}
+
+#space-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes nebulaDrift1 {
+  0%   { transform: translate3d(-2vw, -1vh, 0) rotate(-6deg) scale(0.94); }
+  50%  { transform: translate3d(9vw, 8vh, 0) rotate(12deg) scale(1.12); }
+  100% { transform: translate3d(17vw, 2vh, 0) rotate(24deg) scale(1.02); }
+}
+
+@keyframes nebulaDrift2 {
+  0%   { transform: translate3d(2vw, -2vh, 0) rotate(8deg) scale(1.06); }
+  50%  { transform: translate3d(-11vw, 11vh, 0) rotate(-14deg) scale(0.90); }
+  100% { transform: translate3d(-19vw, 3vh, 0) rotate(-26deg) scale(1.10); }
+}
+
+@keyframes nebulaDrift3 {
+  0%   { transform: translate3d(0, 2vh, 0) rotate(-4deg) scale(0.92); }
+  50%  { transform: translate3d(-10vw, -11vh, 0) rotate(14deg) scale(1.14); }
+  100% { transform: translate3d(12vw, -6vh, 0) rotate(22deg) scale(0.98); }
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Disable animations cleanly when toggled off or reduced motion */
+html.no-animations *,
+html.no-animations *::before,
+html.no-animations *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nebula {
+    animation: none !important;
+  }
+  .group-card {
+    animation: none !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}

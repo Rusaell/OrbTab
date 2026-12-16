@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<!--
+  SPDX-License-Identifier: GPL-3.0-or-later
+  Copyright (C) 2026 OrbTab Contributors
+-->
+<html lang="ru" data-theme="obsidian-aurora">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Новая вкладка — OrbTab</title>
+  <link rel="icon" type="image/png" href="assets/icons/icon-32.png">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/modals.css">
+  <script src="js/prepaint.js"></script>
+</head>
+<body>
+  <!-- Deep atmospheric nebulae + unified spacetime curvature canvas -->
+  <div class="aurora-backdrop" aria-hidden="true">
+    <div class="bg-wallpaper hidden" id="bg-wallpaper">
+      <div class="bg-wallpaper-poster" id="bg-wallpaper-poster"></div>
+      <img id="bg-wallpaper-img" class="hidden" alt="">
+      <video id="bg-wallpaper-video" class="hidden" muted autoplay loop playsinline preload="auto"></video>
+    </div>
+    <div class="bg-wallpaper-dim hidden" id="bg-wallpaper-dim"></div>
+    <div class="nebula nebula-1"></div>
+    <div class="nebula nebula-2"></div>
+    <div class="nebula nebula-3"></div>
+    <canvas id="space-canvas"></canvas>
+  </div>
+
+  <!-- Shown only if ES modules failed to run -->
+  <div class="boot-guard" role="alert">
+    <strong>OrbTab:</strong> скрипты заблокированы или не загружены.
+    Не открывайте <code>newtab.html</code> напрямую через <code>file://</code> — загрузите
+    <code>dist/chromium</code> в <code>chrome://extensions</code> или
+    <code>dist/firefox/manifest.json</code> в <code>about:debugging</code>.
+  </div>
+
+  <!-- Main Workspace Shell -->
+  <div class="app-shell">
+
+    <!-- Fixed Top HUD (always stays on screen, not part of workspace canvas) -->
+    <header class="hero-header" id="hero-header">
+      <div class="hero-brand">
+        <div class="clock-block" id="clock-block">
+          <canvas id="particle-clock" class="particle-clock-canvas" aria-hidden="true"></canvas>
+          <span id="clock-sr-text" class="sr-only"></span>
+          <div class="clock-meta">
+            <span class="greeting-text" id="greeting-text"></span>
+            <span class="meta-dot" aria-hidden="true">•</span>
+            <span class="date-text" id="date-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="omni-wrapper" id="omni-wrapper">
+        <form class="omni-search" id="omni-search-form" autocomplete="off">
+          <span class="omni-icon" id="omni-search-icon" aria-hidden="true"></span>
+          <input
+            id="omni-input"
+            class="omni-input"
+            type="text"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="Поиск в сети или быстрый переход… ( / )"
+            aria-label="Поиск и быстрый переход к закладкам"
+          >
+          <button type="button" class="omni-clear hidden" id="omni-clear-btn" title="Очистить"></button>
+          <button type="button" class="omni-engine-btn" id="omni-engine-btn" title="Поисковая система">
+            <span id="omni-engine-label">DDG</span>
+          </button>
+        </form>
+        <div class="omni-suggestions" id="omni-suggestions" role="listbox" aria-hidden="true"></div>
+      </div>
+    </header>
+
+    <!-- 2D Infinite Spatial Canvas Viewport -->
+    <div class="canvas-viewport" id="canvas-viewport">
+      <div class="spatial-canvas" id="spatial-canvas"></div>
+    </div>
+  </div>
+
+  <!-- Fixed Bottom-Center Workspace Switcher -->
+  <nav class="workspace-dock" id="workspace-dock" aria-label="Профили рабочих пространств"></nav>
+
+  <!-- Fixed Bottom-Right Peninsula Control Dock -->
+  <div class="control-dock" id="control-dock">
+    <div class="dock-toolbar" id="dock-toolbar" aria-hidden="true">
+      <button type="button" class="dock-action" id="btn-open-appearance">
+        <span class="dock-action-icon" id="icon-dock-appearance"></span>
+        <span class="dock-action-label" data-i18n="appearanceShort">Настройки</span>
+      </button>
+      <button type="button" class="dock-action" id="btn-export-config">
+        <span class="dock-action-icon" id="icon-dock-export"></span>
+        <span class="dock-action-label" data-i18n="exportShort">Экспорт</span>
+      </button>
+      <button type="button" class="dock-action" id="btn-import-config">
+        <span class="dock-action-icon" id="icon-dock-import"></span>
+        <span class="dock-action-label" data-i18n="importShort">Импорт</span>
+      </button>
+      <button type="button" class="dock-action" id="btn-open-json">
+        <span class="dock-action-icon" id="icon-dock-json"></span>
+        <span class="dock-action-label">JSON</span>
+      </button>
+    </div>
+
+    <button
+      type="button"
+      class="fab-settings"
+      id="fab-settings"
+      aria-expanded="false"
+      aria-label="Настройки и редактирование"
+    >
+      <span class="fab-strip" aria-hidden="true"></span>
+      <span class="fab-mask" aria-hidden="true">
+        <span class="fab-icon" id="fab-settings-icon"></span>
+      </span>
+    </button>
+  </div>
+
+  <input type="file" id="config-file-input" class="sr-only" accept=".json,application/json">
+  <input type="file" id="bg-file-input" class="sr-only" accept="image/*,video/mp4,video/webm,video/ogg,.mp4,.webm,.ogv,.m4v,.mov">
+
+  <!-- Modal Backdrop & Container -->
+  <div class="modal-backdrop-layer hidden" id="modal-backdrop-layer" aria-hidden="true"></div>
+  <div class="modal-overlay hidden" id="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-card" id="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title"></h2>
+        <button type="button" class="modal-close-btn" id="modal-close-btn" aria-label="Закрыть"></button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Entity Canvas (on top of modal overlay in wizard mode, below cards in normal mode) -->
+  <canvas id="entity-canvas" class="entity-canvas" aria-hidden="true"></canvas>
+
+  <!-- Drag & Drop JSON Overlay -->
+  <div class="drop-config-overlay hidden" id="drop-config-overlay">
+    <div class="drop-config-box">
+      <span id="drop-config-text">Отпустите .json файл для импорта конфигурации</span>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script defer src="js/bootCheck.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

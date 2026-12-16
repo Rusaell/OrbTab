@@ -1,0 +1,11 @@
+# Build artifacts & archives
+dist/
+*.zip
+*.xpi
+
+# Local dev snapshots & temporary scripts
+__pycache__/
+*.pyc
+.DS_Store
+src_snapshot.txt
+patch_*.py
